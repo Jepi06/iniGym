@@ -14,21 +14,26 @@
                             <p class="text-muted">Login to continue your training</p>
                         </div>
 
-                        <form id="loginForm">
+                        <form method="POST" action="{{ route('login.post') }}">
                             @csrf
 
                             <div class="mb-3">
                                 <label>Email</label>
-                                <input type="email" id="email" class="form-control">
+                                <input type="email" name="email" class="form-control" required>
                             </div>
 
                             <div class="mb-3">
                                 <label>Password</label>
-                                <input type="password" id="password" class="form-control">
+                                <input type="password" name="password" class="form-control" required>
                             </div>
 
                             <button type="submit" class="btn btn-gradient w-100">Login</button>
+
+                            @error('email')
+                                <div class="text-danger mt-2">{{ $message }}</div>
+                            @enderror
                         </form>
+
 
                         <div class="text-center mt-3">
                             <small>Don't have an account?
@@ -42,4 +47,3 @@
     </section>
 
 @endsection
-

@@ -1,44 +1,44 @@
 <?php
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Tymon\JWTAuth\Facades\JWTAuth;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required'
+            'email'    => 'required|email',
+            'password' => 'required',
         ]);
 
-        if (! $token = JWTAuth::attempt($credentials)) {
-            return response()->json([
-                'message' => 'Email atau password salah'
-            ], 401);
+        if (!Auth::attempt($credentials)) {
+            return back()
+                ->withErrors(['email' => 'Email atau password salah'])
+                ->withInput();
         }
 
-        return response()->json([
-            'token' => $token,
-            'type'  => 'Bearer',
-            'role'  => auth()->user()->role,
-            'user'  => auth()->user(),
-        ]);
+        // 🔥 penting
+        $request->session()->regenerate();
+
+        // redirect berdasarkan role
+        if (auth()->user()->role === 'admin') {
+            return redirect()->to('/admin/dashboard');
+        }
+
+        return redirect()->to('/user/dashboard');
     }
 
-    public function me()
+    public function logout(Request $request)
     {
-        return response()->json(auth()->user());
-    }
+        Auth::logout();
 
-    public function logout()
-    {
-        JWTAuth::invalidate(JWTAuth::getToken());
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-        return response()->json([
-            'message' => 'Logout berhasil'
-        ]);
+        return redirect()->route('login');
     }
 }

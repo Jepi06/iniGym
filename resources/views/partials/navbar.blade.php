@@ -9,17 +9,32 @@
         <div class="collapse navbar-collapse" id="navMenu">
 
             <!-- MENU GUEST -->
-            <ul class="navbar-nav ms-auto" id="guestMenu">
+            @guest
+            <ul class="navbar-nav ms-auto">
                 <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
                 <li class="nav-item"><a class="nav-link" href="#services">Services</a></li>
                 <li class="nav-item"><a class="nav-link" href="#pricing">Pricing</a></li>
                 <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
             </ul>
 
-            <!-- AUTH AREA -->
-            <div class="ms-lg-3" id="authArea">
+            <div class="ms-lg-3">
                 <a class="btn btn-primary" href="{{ route('login') }}">Login</a>
             </div>
+            @endguest
+
+            <!-- MENU AUTH (USER & ADMIN) -->
+            @auth
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button class="btn btn-outline-light">
+                            Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+            @endauth
 
         </div>
     </div>
